@@ -1,0 +1,8 @@
+{
+  "FullName": "LogoutVaults",
+  "Description": "Handles player inventory and pets on logout, transfers, boss fights and ascension",
+  "Version": 1.4,
+  "MinApiVersion": 3.5,
+  "PreventUnloading": true,
+  "Dependencies": []
+}

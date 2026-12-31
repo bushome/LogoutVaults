@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{742D16B3-46A5-4871-91B2-98D23A8B458D}</ProjectGuid>
+    <RootNamespace>LVStorageProbe</RootNamespace>
+    <ProjectName>LVStorageProbe</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <AsaApiDir Condition="'$(AsaApiDir)' == ''">$(ProjectDir)..\..\extern\AsaApi\</AsaApiDir>
+    <AsaApiDir>$([MSBuild]::EnsureTrailingSlash('$(AsaApiDir)'))</AsaApiDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)out\</OutDir>
+    <IntDir>$(OutDir)x64\</IntDir>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgUseStatic>true</VcpkgUseStatic>
+    <VcpkgUseMD>true</VcpkgUseMD>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PreprocessorDefinitions>PROJECT_NAME="$(ProjectName)";NDEBUG;_WINDOWS;_USRDLL;NOMINMAX;_SILENCE_ALL_CXX17_DEPRECATION_WARNINGS;_SILENCE_ALL_CXX20_DEPRECATION_WARNINGS;_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(AsaApiDir)AsaApi\Core\Public\;$(AsaApiDir)AsaApi\Core\Public\API\UE\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+      <AdditionalDependencies>$(AsaApiDir)out_lib\AsaApi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)LVStorageProbe" mkdir "$(OutDir)LVStorageProbe"
+copy /y "$(TargetPath)" "$(OutDir)LVStorageProbe\"
+copy /y "$(OutDir)$(TargetName).pdb" "$(OutDir)LVStorageProbe\"
+copy /y "$(ProjectDir)PluginInfo.json" "$(OutDir)LVStorageProbe\"
+copy /y "$(ProjectDir)THIRD-PARTY-NOTICES.md" "$(OutDir)LVStorageProbe\"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="src\Main.cpp" /></ItemGroup>
+  <ItemGroup>
+    <None Include="PluginInfo.json" /><None Include="vcpkg.json" />
+    <None Include="README.md" /><None Include="THIRD-PARTY-NOTICES.md" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CheckAsaApi" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(AsaApiDir)AsaApi\Core\Public\API\ARK\Ark.h')" Text="AsaApi headers missing. Initialize ASA/extern/AsaApi or set AsaApiDir." />
+    <Error Condition="!Exists('$(AsaApiDir)out_lib\AsaApi.lib')" Text="AsaApi.lib missing from $(AsaApiDir)out_lib." />
+  </Target>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "FullName": "LVStorageProbe",
+  "Description": "Temporary observer for storage trigger investigation on ASA test servers",
+  "Version": 0.92,
+  "MinApiVersion": 2.1,
+  "Dependencies": []
+}

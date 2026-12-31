@@ -1,0 +1,134 @@
+{
+  // MariaDB holding the vaults. One database per cluster; every map of the cluster uses the same one.
+  "Database": {
+    "Host": "127.0.0.1",
+    "Port": 3306,
+    "User": "",
+    "Password": "",
+    "Name": "logoutvaults",
+    "Ssl": false                      // false = plain connection (local / LAN MariaDB without TLS)
+  },
+
+  // Unique name of this map in the cluster (e.g. "Island", "Aberration"). Recorded with each vault for
+  // reference only: vaults are returned on any map, matched by player.
+  "ServerName": "",
+
+  // This map's .ark save file. Empty = the newest <Map>.ark / <Map>_WP.ark under ShooterGame\Saved\SavedArks.
+  // Its write time tells the plugin when the world was saved (autosave, shutdown save, saveworld).
+  "SaveFile": "",
+
+  "StoreOnLogout": true,              // move the whole inventory into a vault when a player leaves
+  "StoreOnShutdown": false,           // also when players are still online at shutdown; read the README first
+  "StoreShoulderPetsOnLogout": false, // return shoulder pets to the same survivor on this server at login
+  "StoreOnAscension": false,          // ascension uploads the character to ARK data and its items and shoulder pets are lost;
+                                      // store them first and return them when the character is downloaded (any map, any boss)
+  "TravelStructureBlueprint": "",      // full Blueprint path of the travel structure (empty disables staging)
+  "TravelSaveOnArrival": false,        // batch source saves after confirmed travel and check waiting arrivals faster
+  // Removed (never dropped) when travelling: items the game gives back to the survivor by itself, e.g. paid
+  // cosmetic packs ("PrimalItemCostume_AAA" = Ark: The Animated Series). Dropping those would leave a free copy
+  // on the ground for anyone; never put an item here that the game does not re-grant.
+  "TravelDiscard": [ "/Game/Packs/AAA/", "PrimalItemSkin_Thrall_T3", "PrimalItemSkin_ThrallTekSword", "PrimalItemArmor_Glider_Thrall", "PrimalItem_Offering", "PrimalItemSkin_SnowGhillie", "PrimalItemSkin_GrassGhillie", "PrimalItemStructureSkin_Tileset_LC", "PrimalItemCostume_ShoulderDragonLost", "PrimalItemSkin_ScurvyPirate", "PrimalItemSkin_FancyPirate", "PrimalItemSkin_Cutlass_Sword", "PrimalItemSkin_AccessoryCharacter_Karl", "PrimalItemStructureSkin_ToF_", "PrimalItemSkin_Rustler", "PrimalItemSkin_Drifter", "PrimalItemSkin_SinisterHat", "PrimalItemSkin_RancherHat", "PrimalItemSkin_BowlerHat", "PrimalItemSkin_C4_Dynamite", "PrimalItemStructureSkin_Tileset_Frontier", "PrimalItemSkin_Draconic", "PrimalItemAccessory_DraconicCape" ],
+  "TravelDropToBag": [],
+  "TravelDropBagSeconds": 900,          // the junk goes into one bag at the terminal, which disappears after this (60-86400)                // junk left behind when travelling: each matching stack (not equipped) is dropped
+                                        // on the ground at the terminal, e.g. [ "PrimalItemDye", "PrimalItemStructureSkin_Custom", "PrimalItemSkin_PlayerCostume_Custom", "PrimalItemDinoCostume_Custom" ]
+  "TravelDropUnlevelledChibis": false,  // also drop chibi skins (not equipped) that never earned XP; levelled ones travel
+  // Chibis ask for a name on every equip while they have none, so each transfer or vault return of an unnamed
+  // chibi pops the naming dialog. SuppressNamePrompt stops that dialog for chibis only; players name the
+  // equipped chibi with the command instead ("/chibiname Fluffy"; no name shows the current one).
+  "ChibiNaming": {
+    "SuppressNamePrompt": false,
+    "Command": "/chibiname",          // always available, also without SuppressNamePrompt
+    "MaxLength": 24                   // 1-64 characters
+  },
+  // Ask at any stock travel terminal (obelisk, transmitter, city terminal, ...) when the player carries items the client
+  // will not transfer. The explanation is shown first (AsaApiUtils on-screen notification when that mod is loaded,
+  // otherwise chat), then the stock "Transfer Survivor" Accept/Cancel prompt, whose wording cannot be changed.
+  // ACCEPT stages those items for travel (returned on arrival, or here if the player does not go); CANCEL changes nothing.
+  "TravelPrompt": {
+    "Enabled": false,
+    "Text": "You are carrying items that cannot transfer (Element, trophies, ...). On the next prompt: ACCEPT packs them to travel with you, CANCEL keeps them on you.",
+    "ReaskSeconds": 30,                // no new prompt at the same terminal this soon after the last one
+    "Command": "/travel",              // shows the prompt again at an open travel terminal
+    // AsaApiUtils only. The mod has three on-screen spots, all along the top edge: Left = top left, Center = top
+    // centre, Right = top right (read from the mod's UI_NotificationsContainer, 2026-11-30). Nothing mid-screen.
+    "NotificationPosition": "Right",
+    "NotificationScale": 1.0,           // 0.5-3
+    "NotificationSeconds": 12,          // 2-60; the text is also sent as a chat line
+    "PromptDelaySeconds": 3             // 0-15: explanation first, prompt this much later (only if the terminal is still open)
+  },
+  "TravelUploadAll": false,            // when the player confirms travel, vault everything still on the character and
+                                       // return it on arrival (or here if the transfer fails); use with TravelSaveOnArrival
+  "TravelPreparePets": false,         // prepare supported companions and shoulder pets at stock tribute inventories
+  "TravelRecoverIncapacitatedCompanions": false, // bring a recovering Armadoggo or Veilwyn along at terminals with pet preparation active, it goes on recovering afterwards
+  "VaultSkins": false,                // skins and cosmetics stay on the character: the game gives unlocked ones
+                                      // back at login, so vaulting them would duplicate them
+  "AccessoryGearToKeep": [            // real gear worn in an accessory slot: the game counts it as a cosmetic but
+    "PrimalItemArmor_Tek_SulfurJetpack" // does not give it back, so it is vaulted like armor. Part of the class name.
+  ],
+  "RequiredPermission": "",           // Permissions group needed to be vaulted; empty = everyone
+
+  // Never vaulted, stay on the character. An entry matches when it appears in the item's class name.
+  // Creature-granted items (web weapon, companion whistles, shoulder dragon weapon) must stay here: returned from a
+  // vault they come back as invisible copies that keep being added. Bee hives, filled fish baskets and
+  // Cybers dino pods vault correctly and are not listed.
+  // Element, artifacts, trophies etc. are deliberately NOT blocked: players move them between maps as they do in
+  // vanilla ARK. Blocked = items that break in a vault, plus paid cosmetics the game re-grants (the pack list:
+  // Animated Series pack folder, Lost Colony, Tides of Fortune, Bob's Tall Tales, Dragontopia) so vaults never
+  // duplicate them. An entry with "/" is a content folder and matches every class under it.
+  "Blocked": [ "TaxidermyDermis", "MiniBossDrop", "PrimalItem_WeaponJumpingSpider", "PrimalItem_DinoCompanion_Whistle_Doggo", "PrimalItem_DinoCompanion_Whistle_YoungIceFox", "PrimalItem_WeaponShoulderDragon", "PrimalItemCostume_AAA", "PrimalItemDye", "/Game/Packs/AAA/", "PrimalItemSkin_Thrall_T3", "PrimalItemSkin_ThrallTekSword", "PrimalItemArmor_Glider_Thrall", "PrimalItem_Offering", "PrimalItemSkin_SnowGhillie", "PrimalItemSkin_GrassGhillie", "PrimalItemStructureSkin_Tileset_LC", "PrimalItemCostume_ShoulderDragonLost", "PrimalItemSkin_ScurvyPirate", "PrimalItemSkin_FancyPirate", "PrimalItemSkin_Cutlass_Sword", "PrimalItemSkin_AccessoryCharacter_Karl", "PrimalItemStructureSkin_ToF_", "PrimalItemSkin_Rustler", "PrimalItemSkin_Drifter", "PrimalItemSkin_SinisterHat", "PrimalItemSkin_RancherHat", "PrimalItemSkin_BowlerHat", "PrimalItemSkin_C4_Dynamite", "PrimalItemStructureSkin_Tileset_Frontier", "PrimalItemSkin_Draconic", "PrimalItemAccessory_DraconicCape" ],
+
+  // Starter items the game gives every character; not vaulted.
+  "Initial": [ "PrimalItemStructureSkin_Custom", "PrimalItemSkin_PlayerCostume_Custom", "PrimalItemDinoCostume_Custom", "PrimalItem_StartingNote" ],
+
+  // Death recovery. At death, the categories a player's Permissions groups
+  // allow are kept instead of left on the corpse, and returned shortly after respawn. "Default" = everyone.
+  "DeathRecovery": {
+    "Enabled": false,
+    "EquippedGroups": [ "Default" ],   // equipped armor
+    "HotbarGroups": [ "Default" ],     // hotbar slots
+    "InventoryGroups": [],             // everything else carried, e.g. [ "PatronT1", "PatronT2" ]
+    "ShoulderPetGroups": [],           // shoulder pets podded at death and put back on the shoulders after respawn
+                                       // (companions are redeployed by the game itself and are not touched)
+    "Excluded": [ "PrimalItemConsumable_Egg_Wyvern_Fertilized", "PrimalItemConsumable_Egg_S-Wyvern_Fertilized", "PrimalItemConsumable_Egg_RockDrake", "PrimalItemConsumable_Egg_Deinonychus_Fertilized", "PrimalItemConsumable_Egg_Cherufe_Fertilized", "PrimalItemConsumable_Egg_CrystalWyvern", "PrimalItemStructureSkin_Tileset", "PrimalItemStructureSkin_Custom", "PrimalItemSkin_PlayerCostume_Custom", "PrimalItemDinoCostume_Custom", "PrimalItemCostume_AAA", "PrimalItemSkin_CharacterSkin", "PrimalItemStructure_BeeHive", "PrimalItemTrophy_Skeleton", "PrimalItemDye" ],  // never kept, stay on the corpse (class name contains)
+    "CooldownSeconds": 30,             // a death this soon after the last save keeps nothing
+    "VoidKeepsEverything": true        // Dragontopia: a death over the void keeps the whole inventory and shoulder pets for everyone,
+                                       // because the floating bag there is gone after a few minutes (Excluded still applies)
+  },
+
+  "RestoredRetentionDays": 7,         // returned vaults are kept this long for admin recovery, then purged (0 = keep)
+  "OpenVaultMaxAgeDays": 0,           // vaults never returned expire after this many days (0 = never)
+  "LeaseSeconds": 120,                // how long one map holds a vault while returning it
+  "RestoreDelaySeconds": 5,           // wait after the character is ready before returning items
+  "RecheckSeconds": 60,               // look again for vaults of online players (e.g. still being saved on another map)
+  "MaxItemsPerTick": 25,              // most items returned per frame, per player
+  "RestoreBudgetMs": 8.0,             // game-thread time per frame for returning items (at least one item per frame)
+
+  "VaultCommand": "/vault",           // player chat command: return waiting items now
+
+  // Logs every store and returned vault with its game-thread time; warns when one store or one
+  // second's restore work for a player takes longer than this many milliseconds.
+  "Diagnostics": {
+    "SlowMs": 50.0,
+    "TravelPetTraceOnly": false,       // observe companion and boss signals before enabling automatic capture
+    "VerboseTravelLogging": false     // log inventory, hotbar and weight snapshots around map transfers
+  },
+
+  // Vault tables on the same MariaDB server for LogoutVaults.Import to copy from. Empty Database = no import.
+  "Import": {
+    "Database": "",
+    "VaultTable": "",
+    "ItemTable": ""
+  },
+
+  // {items}, {failed}, {reason}, {command}, {map} are filled in.
+  "Messages": {
+    "Sender": "[LogoutVaults]",
+    "Restored": "Returned {items} item(s) from your logout vault.",
+    "Partial": "{failed} item(s) could not be returned yet: {reason}. They stay in your vault; use {command} or rejoin to try again.",
+    "WaitingForSave": "Your items from {map} are still being saved. They will be returned within a few minutes.",
+    "BlockedHere": "This map does not accept transfers from other maps. Your stored items from {map} are safe and return when you join a map that does.",
+    "NothingWaiting": "No items are waiting in your logout vault.",
+    "Busy": "Your vault is being returned on another server or is busy. Try again in a minute.",
+    "Unavailable": "The vault service is not available right now. Items waiting in it are safe and are returned once it is back."
+  }
+}

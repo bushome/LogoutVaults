@@ -1,0 +1,75 @@
+{
+  "Database": {
+    "Host": "127.0.0.1",
+    "Port": 3306,
+    "User": "",
+    "Password": "",
+    "Name": "logoutvaults",
+    "Ssl": false
+  },
+  "ServerName": "",
+  "SaveFile": "",
+  "StoreOnLogout": true,
+  "StoreOnShutdown": false,
+  "VaultSkins": false,
+  "RequiredPermission": "",
+  "Blocked": [
+    "BeeHive",
+    "FishBasketFilled",
+    "TaxidermyDermis",
+    "MiniBossDrop",
+    "EmptyDinoPod_CS",
+    "PrimalItem_WeaponJumpingSpider",
+    "PrimalItem_DinoCompanion_Whistle_Doggo",
+    "PrimalItemCostume_AAA",
+    "PrimalItemDye"
+  ],
+  "Initial": [
+    "PrimalItemStructureSkin_Custom",
+    "PrimalItemSkin_PlayerCostume_Custom",
+    "PrimalItemDinoCostume_Custom",
+    "PrimalItem_StartingNote"
+  ],
+  "DeathRecovery": {
+    "Enabled": false,
+    "EquippedGroups": [
+      "Default"
+    ],
+    "HotbarGroups": [
+      "Default"
+    ],
+    "InventoryGroups": [],
+    "Excluded": [
+      "PrimalItemConsumable_Egg_Wyvern_Fertilized",
+      "PrimalItemConsumable_Egg_RockDrake",
+      "PrimalItemConsumable_Egg_Deinonychus_Fertilized",
+      "PrimalItemConsumable_Egg_Cherufe_Fertilized",
+      "PrimalItemConsumable_Egg_CrystalWyvern"
+    ],
+    "CooldownSeconds": 30
+  },
+  "RestoredRetentionDays": 7,
+  "OpenVaultMaxAgeDays": 0,
+  "LeaseSeconds": 120,
+  "RestoreDelaySeconds": 5,
+  "RecheckSeconds": 60,
+  "MaxItemsPerTick": 25,
+  "VaultCommand": "/vault",
+  "Diagnostics": {
+    "SlowMs": 50.0
+  },
+  "Import": {
+    "Database": "",
+    "VaultTable": "",
+    "ItemTable": ""
+  },
+  "Messages": {
+    "Sender": "[LogoutVaults]",
+    "Restored": "Returned {items} item(s) from your logout vault.",
+    "Partial": "{failed} item(s) could not be returned yet: {reason}. They stay in your vault; use {command} or rejoin to try again.",
+    "WaitingForSave": "Your items from {map} are still being saved. They will be returned within a few minutes.",
+    "NothingWaiting": "No items are waiting in your logout vault.",
+    "Busy": "Your vault is being returned on another server or is busy. Try again in a minute.",
+    "Unavailable": "The vault service is not available right now. Items waiting in it are safe and are returned once it is back."
+  }
+}
